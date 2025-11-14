@@ -1,0 +1,26 @@
+workflows:
+  build_apk:
+    name: Build APK
+    instance_type: linux
+    environment:
+      flutter: "stable"
+      vars:
+        ANDROID_KEYSTORE_BASE64: Encrypted()
+        ANDROID_KEYSTORE_PASSWORD: Encrypted()
+        ANDROID_KEY_ALIAS: Encrypted()
+        ANDROID_KEY_PASSWORD: Encrypted()
+    scripts:
+      - name: Decode keystore
+        script: |
+          echo $ANDROID_KEYSTORE_BASE64 | base64 --decode > android/app/kavya_keystore.jks
+
+      - name: Get dependencies
+        script: |
+          flutter pub get
+
+      - name: Build APK
+        script: |
+          flutter build apk --release
+
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
